@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "package": "dev.glassclient.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "LivingEntityMixin"
+  ]
+}
