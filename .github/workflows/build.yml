@@ -1,21 +1,54 @@
-name: build
+name: Build Glass
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
+    if: github.event_name != 'push' || github.event.head_commit.message != 'build: publish Glass 1.21.11 JAR'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: '21'
+
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 9.2.1
-      - run: gradle build
-      - uses: actions/upload-artifact@v4
+          gradle-version: '9.9.1'
+
+      - name: Unpack complete source project
+        run: unzip -q Glass-1.21.11-Source.zip -d .
+
+      - name: Build mod JAR
+        working-directory: Glass
+        run: gradle --no-daemon build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: glassclient-jar
-          path: build/libs/*.jar
+          name: Glass-Minecraft-1.21.11
+          path: Glass/build/libs/glass-1.0.0.jar
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish JAR files in repository
+        run: |
+          mkdir -p releases
+          cp Glass/build/libs/glass-1.0.0.jar releases/Glass-1.21.11.jar
+          cp Glass/build/libs/glass-1.0.0.jar glassclient-github.jar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add releases/Glass-1.21.11.jar glassclient-github.jar
+          if git diff --cached --quiet; then
+            echo "Published JAR is already current."
+            exit 0
+          fi
+          git commit -m "build: publish Glass 1.21.11 JAR"
+          git push
