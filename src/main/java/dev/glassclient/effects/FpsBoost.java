@@ -2,7 +2,7 @@ package dev.glassclient.effects;
 
 import dev.glassclient.feature.FeatureManager;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.ParticlesMode;
+import net.minecraft.particle.ParticlesMode;
 
 /** Schaltet beim Aktivieren Partikel und Entity-Distanz herunter und stellt beim Ausschalten die alten Werte wieder her. */
 public final class FpsBoost {
